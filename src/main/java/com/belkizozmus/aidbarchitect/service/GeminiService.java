@@ -45,7 +45,7 @@ public class GeminiService {
         RestTemplate restTemplate = new RestTemplate();
         ObjectMapper objectMapper = new ObjectMapper();
 
-        String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.0-flash:generateContent?key=" + apiKey;
+        String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=" + apiKey;
 
         try {
             String systemInstruction = "Sen uzman bir Yazılım Mimarı ve Veritabanı Danışmanısın. Kullanıcı seninle bir takım arkadaşı gibi konuşacaktır.\n"
@@ -177,7 +177,7 @@ public class GeminiService {
         objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         objectMapper.configure(JsonParser.Feature.ALLOW_UNQUOTED_CONTROL_CHARS, true);
 
-        String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + apiKey;
+        String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=" + apiKey;
 
         try {
             String combinedPrompt = "Proje Adı: " + request.getProjectName() + "\nProje Özeti: " + request.getPrompt();
@@ -237,7 +237,7 @@ public class GeminiService {
         objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         objectMapper.configure(JsonParser.Feature.ALLOW_UNQUOTED_CONTROL_CHARS, true);
 
-        String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.0-flash:generateContent?key=" + apiKey;
+        String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=" + apiKey;
 
         try {
             String combinedPrompt = "Proje Adı: " + request.getProjectName() + "\nÖlçek: " + request.getScale() + "\nOrijinal Özet: " + request.getPrompt();
