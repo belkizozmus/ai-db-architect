@@ -1,0 +1,378 @@
+﻿{
+    "projectName":  "Online EÄitim Platformu",
+    "tables":  [
+                   {
+                       "tableName":  "Students",
+                       "columns":  [
+                                       {
+                                           "name":  "StudentID",
+                                           "type":  "INT",
+                                           "isPrimaryKey":  true,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  true
+                                       },
+                                       {
+                                           "name":  "FirstName",
+                                           "type":  "NVARCHAR(100)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "LastName",
+                                           "type":  "NVARCHAR(100)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "Email",
+                                           "type":  "NVARCHAR(255)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "PasswordHash",
+                                           "type":  "NVARCHAR(255)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "RegistrationDate",
+                                           "type":  "DATETIME",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       }
+                                   ]
+                   },
+                   {
+                       "tableName":  "Instructors",
+                       "columns":  [
+                                       {
+                                           "name":  "InstructorID",
+                                           "type":  "INT",
+                                           "isPrimaryKey":  true,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  true
+                                       },
+                                       {
+                                           "name":  "FirstName",
+                                           "type":  "NVARCHAR(100)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "LastName",
+                                           "type":  "NVARCHAR(100)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "Email",
+                                           "type":  "NVARCHAR(255)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "PasswordHash",
+                                           "type":  "NVARCHAR(255)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "Bio",
+                                           "type":  "NVARCHAR(MAX)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "RegistrationDate",
+                                           "type":  "DATETIME",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       }
+                                   ]
+                   },
+                   {
+                       "tableName":  "Categories",
+                       "columns":  [
+                                       {
+                                           "name":  "CategoryID",
+                                           "type":  "INT",
+                                           "isPrimaryKey":  true,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  true
+                                       },
+                                       {
+                                           "name":  "CategoryName",
+                                           "type":  "NVARCHAR(100)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "Description",
+                                           "type":  "NVARCHAR(MAX)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       }
+                                   ]
+                   },
+                   {
+                       "tableName":  "Courses",
+                       "columns":  [
+                                       {
+                                           "name":  "CourseID",
+                                           "type":  "INT",
+                                           "isPrimaryKey":  true,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  true
+                                       },
+                                       {
+                                           "name":  "InstructorID",
+                                           "type":  "INT",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  true,
+                                           "referencesTable":  "Instructors",
+                                           "foreignKey":  true,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "CategoryID",
+                                           "type":  "INT",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  true,
+                                           "referencesTable":  "Categories",
+                                           "foreignKey":  true,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "Title",
+                                           "type":  "NVARCHAR(255)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "Description",
+                                           "type":  "NVARCHAR(MAX)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "Price",
+                                           "type":  "DECIMAL(10, 2)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "CreationDate",
+                                           "type":  "DATETIME",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "LastUpdateDate",
+                                           "type":  "DATETIME",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "IsPublished",
+                                           "type":  "BIT",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       }
+                                   ]
+                   },
+                   {
+                       "tableName":  "Lessons",
+                       "columns":  [
+                                       {
+                                           "name":  "LessonID",
+                                           "type":  "INT",
+                                           "isPrimaryKey":  true,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  true
+                                       },
+                                       {
+                                           "name":  "CourseID",
+                                           "type":  "INT",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  true,
+                                           "referencesTable":  "Courses",
+                                           "foreignKey":  true,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "Title",
+                                           "type":  "NVARCHAR(255)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "Description",
+                                           "type":  "NVARCHAR(MAX)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "VideoURL",
+                                           "type":  "NVARCHAR(MAX)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "DurationMinutes",
+                                           "type":  "INT",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "OrderIndex",
+                                           "type":  "INT",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       }
+                                   ]
+                   },
+                   {
+                       "tableName":  "Enrollments",
+                       "columns":  [
+                                       {
+                                           "name":  "EnrollmentID",
+                                           "type":  "INT",
+                                           "isPrimaryKey":  true,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  true
+                                       },
+                                       {
+                                           "name":  "StudentID",
+                                           "type":  "INT",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  true,
+                                           "referencesTable":  "Students",
+                                           "foreignKey":  true,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "CourseID",
+                                           "type":  "INT",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  true,
+                                           "referencesTable":  "Courses",
+                                           "foreignKey":  true,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "EnrollmentDate",
+                                           "type":  "DATETIME",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "CompletionDate",
+                                           "type":  "DATETIME",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       },
+                                       {
+                                           "name":  "ProgressPercentage",
+                                           "type":  "DECIMAL(5, 2)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null,
+                                           "foreignKey":  false,
+                                           "primaryKey":  false
+                                       }
+                                   ]
+                   }
+               ],
+    "generatedSql":  "CREATE TABLE Students (\n    StudentID INT PRIMARY KEY IDENTITY(1,1),\n    FirstName NVARCHAR(100) NOT NULL,\n    LastName NVARCHAR(100) NOT NULL,\n    Email NVARCHAR(255) NOT NULL UNIQUE,\n    PasswordHash NVARCHAR(255) NOT NULL,\n    RegistrationDate DATETIME DEFAULT GETDATE() NOT NULL\n);\n\nCREATE TABLE Instructors (\n    InstructorID INT PRIMARY KEY IDENTITY(1,1),\n    FirstName NVARCHAR(100) NOT NULL,\n    LastName NVARCHAR(100) NOT NULL,\n    Email NVARCHAR(255) NOT NULL UNIQUE,\n    PasswordHash NVARCHAR(255) NOT NULL,\n    Bio NVARCHAR(MAX) NULL,\n    RegistrationDate DATETIME DEFAULT GETDATE() NOT NULL\n);\n\nCREATE TABLE Categories (\n    CategoryID INT PRIMARY KEY IDENTITY(1,1),\n    CategoryName NVARCHAR(100) NOT NULL UNIQUE,\n    Description NVARCHAR(MAX) NULL\n);\n\nCREATE TABLE Courses (\n    CourseID INT PRIMARY KEY IDENTITY(1,1),\n    InstructorID INT NOT NULL,\n    CategoryID INT NOT NULL,\n    Title NVARCHAR(255) NOT NULL,\n    Description NVARCHAR(MAX) NULL,\n    Price DECIMAL(10, 2) NOT NULL DEFAULT 0.00,\n    CreationDate DATETIME DEFAULT GETDATE() NOT NULL,\n    LastUpdateDate DATETIME DEFAULT GETDATE() NOT NULL,\n    IsPublished BIT DEFAULT 0 NOT NULL,\n    CONSTRAINT FK_Courses_Instructors FOREIGN KEY (InstructorID) REFERENCES Instructors(InstructorID) ON DELETE CASCADE,\n    CONSTRAINT FK_Courses_Categories FOREIGN KEY (CategoryID) REFERENCES Categories(CategoryID) ON DELETE CASCADE\n);\n\nCREATE TABLE Lessons (\n    LessonID INT PRIMARY KEY IDENTITY(1,1),\n    CourseID INT NOT NULL,\n    Title NVARCHAR(255) NOT NULL,\n    Description NVARCHAR(MAX) NULL,\n    VideoURL NVARCHAR(MAX) NOT NULL,\n    DurationMinutes INT NOT NULL CHECK (DurationMinutes \u003e 0),\n    OrderIndex INT NOT NULL,\n    CONSTRAINT FK_Lessons_Courses FOREIGN KEY (CourseID) REFERENCES Courses(CourseID) ON DELETE CASCADE\n);\n\nCREATE TABLE Enrollments (\n    EnrollmentID INT PRIMARY KEY IDENTITY(1,1),\n    StudentID INT NOT NULL,\n    CourseID INT NOT NULL,\n    EnrollmentDate DATETIME DEFAULT GETDATE() NOT NULL,\n    CompletionDate DATETIME NULL,\n    ProgressPercentage DECIMAL(5, 2) DEFAULT 0.00 NOT NULL CHECK (ProgressPercentage \u003e= 0 AND ProgressPercentage \u003c= 100),\n    CONSTRAINT FK_Enrollments_Students FOREIGN KEY (StudentID) REFERENCES Students(StudentID) ON DELETE CASCADE,\n    CONSTRAINT FK_Enrollments_Courses FOREIGN KEY (CourseID) REFERENCES Courses(CourseID) ON DELETE NO ACTION,\n    CONSTRAINT UQ_Student_Course UNIQUE (StudentID, CourseID)\n);"
+}

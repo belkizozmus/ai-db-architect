@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered DB Architect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <style>
+        .loader { border: 3px solid #374151; border-radius: 50%; border-top: 3px solid #3b82f6; width: 24px; height: 24px; animation: spin 1s linear infinite; display: inline-block; vertical-align: middle; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        #visualTables { background: #111827; border-radius: 8px; padding: 20px; min-height: 500px; max-height: 700px; overflow: auto; }
+        #visualTables svg { max-width: none !important; width: max-content !important; height: auto !important; min-width: 800px !important; }
+        
+        .priority-Kritik { @apply text-red-400 bg-red-900/30 border-red-800; }
+        .priority-Önerilir { @apply text-yellow-400 bg-yellow-900/30 border-yellow-800; }
+        .priority-Opsiyonel { @apply text-white-400 bg-white-900/30 border-white-800; }
+        #chat-widget { transition: transform 0.3s ease-in-out; }
+        .chat-message { line-height: 1.5; font-size: 0.9rem; }
+        .chat-message p { margin-bottom: 0.5rem; }
+        .chat-message ul { list-style-type: disc; margin-left: 1.5rem; margin-bottom: 0.5rem; }
+        .chat-message code { background-color: #1f2937; padding: 0.2rem 0.4rem; border-radius: 0.25rem; font-family: monospace; color: #60a5fa; }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen font-sans">
+
+    <script>
+        mermaid.initialize({ startOnLoad: false, theme: 'dark', securityLevel: 'loose', useMaxWidth: false });
+    </script>
+
+    <nav class="bg-gray-800 border-b border-gray-700 p-4 sticky top-0 z-10">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold text-blue-400"><i class="fa-solid fa-database mr-2"></i>AI DB Architect</h1>
+            <div>
+                <button type="button" onclick="resetToStart()" class="px-4 py-2 hover:text-blue-400 transition cursor-pointer font-semibold">Yeni Proje</button>
+                <button onclick="loadHistory()" class="px-4 py-2 hover:text-blue-400 transition">Geçmiş Projeler</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-6 max-w-6xl">
+        
+        <div id="step1-form" class="space-y-6">
+            <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg">
+                <h2 class="text-lg font-semibold mb-4 border-b border-gray-700 pb-2">Yeni Sistem Tasarımı</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm text-blue-400 mb-1">Veritabanı Motoru</label>
+                        <select id="dbEngine" class="w-full bg-gray-700 border border-gray-600 rounded p-2 text-white outline-none">
+                            <option value="MSSQL">MS SQL Server</option>
+                            <option value="PostgreSQL">PostgreSQL</option>
+                            <option value="MySQL">MySQL</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-blue-400 mb-1">Tahmini Kitle Ölçeği</label>
+                        <select id="scale" class="w-full bg-gray-700 border border-gray-600 rounded p-2 text-white outline-none">
+                            <option value="Küçük">Küçük (Prototip)</option>
+                            <option value="Orta">Orta (KOBI)</option>
+                            <option value="Büyük">Büyük (Kurumsal)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm text-blue-400 mb-1">Proje Adı <span class="text-red-400">*</span></label>
+                    <input type="text" id="projectName" placeholder="Örn: E-Ticaret Sistemi" class="w-full bg-gray-700 border border-gray-600 rounded p-2 text-white outline-none">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm text-blue-400 mb-1"><i class="fa-solid fa-file-arrow-up mr-1"></i> Analiz Dokümanı Yükle (İsteğe Bağlı)</label>
+                    <input type="file" id="fileInput" accept=".txt,.pdf,.docx" class="w-full bg-gray-700 border border-gray-600 rounded p-2 text-white file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:bg-blue-600 file:text-white cursor-pointer">
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm text-blue-400 mb-1">Proje Özeti <span class="text-xs text-gray-400">(Teknik detay yazmanıza gerek yok)</span></label>
+                    <textarea id="prompt" rows="3" placeholder="Sistemin amacını kısaca özetleyin..." class="w-full bg-gray-700 border border-gray-600 rounded p-2 text-white outline-none"></textarea>
+                </div>
+
+                <button id="analyzeBtn" onclick="startAnalysis()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass-chart"></i> Akıllı Analizi Başlat
+                </button>
+            </div>
+        </div>
+
+        <div id="step2-analysis" class="hidden space-y-6">
+            <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg">
+                <div class="flex justify-between items-center mb-6 border-b border-gray-700 pb-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white flex items-center">
+                            <img src="bot-icon.png" alt="Bot" class="w-8 h-8 mr-2">
+                            AI Gereksinim Analizi
+                        </h2>
+                        <p class="text-sm text-gray-400 mt-1">Yapay zeka projenizi inceledi ve sektör standartlarına göre eksikleri belirledi.</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="block text-xs text-gray-400">Sektör (Domain)</span>
+                        <span id="domainBadge" class="bg-blue-900/50 text-blue-300 px-3 py-1 rounded-full text-sm font-semibold border border-blue-700"></span>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <h3 class="text-sm font-semibold text-gray-300 mb-2">Tespit Edilen Mevcut Modüller:</h3>
+                    <div id="modulesContainer" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="text-lg font-semibold text-blue-400">Eksik Olabilecek Gereksinimler</h3>
+                        <div class="space-x-2">
+                            <button onclick="toggleAllCheckboxes(true)" class="text-xs bg-gray-700 hover:bg-gray-600 px-2 py-1 rounded text-white">Hepsini Seç</button>
+                            <button onclick="toggleAllCheckboxes(false)" class="text-xs bg-gray-700 hover:bg-gray-600 px-2 py-1 rounded text-white">Hiçbirini Seçme</button>
+                        </div>
+                    </div>
+                    
+                    <div id="requirementsList" class="space-y-3 max-h-[400px] overflow-y-auto pr-2">
+                    </div>
+                </div>
+
+                <div class="flex gap-4 mt-6">
+                    <button id="generateBtn" onclick="startGeneration()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition flex items-center justify-center gap-2 shadow-lg shadow-blue-900/20">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Seçilenleri Ekle ve Mimariyi Tasarla <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </button>
+                    <button onclick="startGeneration(true)" class="px-6 bg-gray-700 hover:bg-gray-600 text-white font-bold py-3 rounded-lg transition">
+                        Atla
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="step3-results" class="hidden flex-col gap-6">
+            <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg relative overflow-hidden w-full">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-blue-900/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
+                
+                <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2 relative z-10 border-b border-gray-700 pb-3">
+                    <i class="fa-solid fa-robot text-blue-400"></i> AI Mimar Değerlendirmesi
+                </h3>
+                
+                <div class="flex flex-wrap items-center gap-3 relative z-10">
+                    <button onclick="triggerQuickAction('inceleme')" class="bg-gray-700 hover:bg-gray-600 text-gray-200 px-4 py-2.5 rounded-lg text-sm font-medium transition border border-gray-600 hover:border-blue-400 flex items-center gap-2">
+                        <i class="fa-solid fa-magnifying-glass text-blue-400"></i> Tasarımı İncele
+                    </button>
+                    
+                    <button onclick="triggerQuickAction('Bu tasarımın performansını değerlendir, ileride nerede darboğaz (bottleneck) yaşanabilir?')" class="bg-gray-700 hover:bg-gray-600 text-gray-200 px-4 py-2.5 rounded-lg text-sm font-medium transition border border-gray-600 hover:border-blue-400 flex items-center gap-2">
+                        <i class="fa-solid fa-gauge-high text-green-400"></i> Performansı Değerlendir
+                    </button>
+                    
+                    <button onclick="triggerQuickAction('Bu veritabanı şemasında güvenlik (security) veya veri bütünlüğü (data integrity) açısından eksikler var mı?')" class="bg-gray-700 hover:bg-gray-600 text-gray-200 px-4 py-2.5 rounded-lg text-sm font-medium transition border border-gray-600 hover:border-blue-400 flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-red-400"></i> Güvenliği İncele
+                    </button>
+                    
+                    <button onclick="triggerQuickAction('Bu projeyi daha ileri seviyeye (enterprise) taşımak ve ölçeklemek için 3 somut geliştirme önerisi sun.')" class="bg-gray-700 hover:bg-gray-600 text-gray-200 px-4 py-2.5 rounded-lg text-sm font-medium transition border border-gray-600 hover:border-blue-400 flex items-center gap-2">
+                        <i class="fa-solid fa-lightbulb text-yellow-200"></i> Geliştirme Önerileri
+                    </button>
+                    
+                    <button onclick="openChat('Genel Mimari')" class="ml-auto bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-bold transition shadow-lg shadow-blue-900/30 flex items-center gap-2">
+                        <i class="fa-regular fa-comments"></i> AI'ya Serbest Soru Sor
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg w-full">
+                <h3 class="text-lg font-semibold mb-4 text-blue-400 border-b border-gray-700 pb-2"><i class="fa-solid fa-diagram-project mr-2"></i>ER Diyagramı</h3>
+                <div id="visualTables"></div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
+                <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg flex flex-col">
+                    <div class="flex justify-between items-center mb-4 border-b border-gray-700 pb-2">
+                        <h3 class="text-lg font-semibold text-blue-400">SQL Kodu (Tablolar)</h3>
+                        <button onclick="copyContent('sqlOutput')" class="text-gray-400 hover:text-white"><i class="fa-regular fa-copy"></i></button>
+                    </div>
+                    <pre id="sqlOutput" class="bg-gray-900 p-4 rounded border border-gray-700 text-sm text-gray-300 overflow-x-auto h-[400px] font-mono"></pre>
+                </div>
+
+                <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg flex flex-col">
+                    <div class="flex justify-between items-center mb-4 border-b border-gray-700 pb-2">
+                        <h3 class="text-lg font-semibold text-blue-400"><i class="fa-solid fa-bolt mr-2"></i>AI İndeks Önerileri</h3>
+                        <button onclick="copyContent('indexOutput')" class="text-gray-400 hover:text-white"><i class="fa-regular fa-copy"></i></button>
+                    </div>
+                    <pre id="indexOutput" class="bg-gray-900 p-4 rounded border border-gray-700 text-sm text-white-300 overflow-x-auto h-[400px] font-mono"></pre>
+                </div>
+                
+            </div>
+        </div>
+
+        <div id="historyTab" class="hidden">
+            <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-lg">
+                <h2 class="text-lg font-semibold mb-4 border-b border-gray-700 pb-2"><i class="fa-solid fa-clock-rotate-left mr-2 text-blue-400"></i>Geçmiş Projeler</h2>
+                <div id="historyList" class="space-y-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let globalFormData = new FormData();
+    
+        function resetToStart() {
+            document.getElementById('step1-form').classList.remove('hidden');
+            document.getElementById('step2-analysis').classList.add('hidden');
+            document.getElementById('step3-results').classList.add('hidden');
+            document.getElementById('step3-results').classList.remove('flex');
+            document.getElementById('historyTab').classList.add('hidden');
+            
+            document.getElementById('projectName').value = '';
+            document.getElementById('prompt').value = '';
+            document.getElementById('fileInput').value = '';
+            globalFormData = new FormData();
+        }
+
+        async function loadHistory() {
+            document.getElementById('step1-form').classList.add('hidden');
+            document.getElementById('step2-analysis').classList.add('hidden');
+            document.getElementById('step3-results').classList.add('hidden');
+            document.getElementById('step3-results').classList.remove('flex');
+            
+            document.getElementById('historyTab').classList.remove('hidden');
+
+            try {
+                const res = await fetch('/api/v1/schema/history');
+                const list = await res.json();
+                
+                const container = document.getElementById('historyList'); 
+                if (list.length === 0) {
+                    container.innerHTML = '<p class="text-gray-400">Henüz kaydedilmiş bir proje yok.</p>';
+                    return;
+                }
+
+                container.innerHTML = list.map(item => `
+                    <div class="p-4 bg-gray-700 rounded border border-gray-600 mb-2 flex justify-between items-center group hover:bg-gray-600 transition">
+                        <div class="cursor-pointer flex-grow" onclick="loadProject(${item.id})">
+                            <h4 class="font-bold text-white">${item.projectName}</h4>
+                            <p class="text-xs text-gray-400">${item.dbEngine} • ${new Date(item.createdAt).toLocaleString('tr-TR')}</p>
+                        </div>
+                        <button onclick="deleteProject(event, ${item.id})" class="text-gray-400 hover:text-red-500 transition px-3 py-2 rounded" title="Projeyi Sil">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                `).join('');
+            } catch (e) {
+                alert("Geçmiş yüklenemedi: " + e.message);
+            }
+        }
+
+        async function loadProject(id) {
+            try {
+                window.savedSchemaId = id;
+                const res = await fetch(`/api/v1/schema/${id}`);
+                const data = await res.json();
+                
+                document.getElementById('projectName').value = data.projectName || '';
+                document.getElementById('dbEngine').value = data.dbEngine || 'MSSQL';
+                document.getElementById('scale').value = data.scale || 'Küçük';
+                document.getElementById('prompt').value = data.userPrompt || '';
+                
+                document.getElementById('sqlOutput').textContent = data.generatedSql || '-- SQL verisi bulunamadı.';
+                document.getElementById('indexOutput').textContent = data.generatedIndexes || '-- İndeks önerisi bulunamadı.';
+                
+                if (data.generatedDiagram) {
+                    renderERDiagram(data.generatedDiagram);
+                } else {
+                    document.getElementById('visualTables').innerHTML = '<p class="text-gray-400">Bu proje için çizim verisi bulunamadı.</p>';
+                }
+                
+                document.getElementById('step1-form').classList.remove('hidden'); 
+                document.getElementById('step2-analysis').classList.add('hidden');
+                document.getElementById('historyTab').classList.add('hidden');
+                
+                document.getElementById('step3-results').classList.remove('hidden');
+                document.getElementById('step3-results').classList.add('flex');
+
+            } catch (e) {
+                alert("Proje detayları yüklenemedi: " + e.message);
+            }
+        }
+
+        async function deleteProject(event, id) {
+            event.stopPropagation();
+            if (confirm("Bu projeyi kalıcı olarak silmek istediğinize emin misiniz?")) {
+                try {
+                    await fetch(`/api/v1/schema/${id}`, { method: 'DELETE' });
+                    loadHistory(); 
+                } catch (e) {
+                    alert("Silme hatası: " + e.message);
+                }
+            }
+        }
+     
+        async function startAnalysis() {
+            const projectName = document.getElementById('projectName').value;
+            if(!projectName) { alert("Lütfen bir Proje Adı giriniz!"); return; }
+
+            const btn = document.getElementById('analyzeBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loader"></div> Analiz Ediliyor...';
+
+            globalFormData = new FormData();
+            globalFormData.append('projectName', projectName);
+            globalFormData.append('dbEngine', document.getElementById('dbEngine').value);
+            globalFormData.append('scale', document.getElementById('scale').value);
+            globalFormData.append('prompt', document.getElementById('prompt').value);
+
+            const fileField = document.getElementById('fileInput');
+            if (fileField.files.length > 0) globalFormData.append('file', fileField.files[0]);
+
+            try {
+                const res = await fetch('/api/v1/schema/analyze', { method: 'POST', body: globalFormData });
+                if (!res.ok) throw new Error("Sunucu hatası: " + res.status);
+                
+                const analysisData = await res.json();
+                window.savedSchemaId = analysisData.schemaId;
+                renderAnalysisScreen(analysisData);
+                
+                document.getElementById('step1-form').classList.add('hidden');
+                document.getElementById('step2-analysis').classList.remove('hidden');
+            } catch (e) {
+                alert("Analiz Hatası: " + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-magnifying-glass-chart"></i> Akıllı Analizi Başlat';
+            }
+        }
+
+        function renderAnalysisScreen(data) {
+            document.getElementById('domainBadge').textContent = data.projectDomain || 'Genel Proje';
+            
+            const modulesHtml = data.detectedModules.map(m => `
+                <span class="bg-gray-700 border border-gray-600 text-gray-300 px-3 py-1.5 rounded-lg text-sm flex items-center">
+                    <i class="fa-solid fa-check text-blue-400 mr-2"></i> ${m}
+                </span>
+            `).join('');
+            document.getElementById('modulesContainer').innerHTML = modulesHtml;
+
+            const reqHtml = data.missingRequirements.map((req) => `
+                <label class="flex items-start p-4 bg-gray-900 border border-gray-700 rounded-lg cursor-pointer hover:bg-gray-700 transition group">
+                    <div class="flex-shrink-0 mt-1 mr-4">
+                        <input type="checkbox" name="ai-req" value="${req.name}" class="w-5 h-5 rounded border-gray-600 text-blue-600 bg-gray-700" checked>
+                    </div>
+                    <div class="flex-grow">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-bold text-white group-hover:text-blue-400 transition">${req.name}</h4>
+                            <div class="flex items-center gap-3">
+                                <button onclick="event.preventDefault(); openChat('${req.name}')" class="text-blue-400 hover:text-blue-200 text-sm font-semibold flex items-center gap-1 transition">
+                                    <i class="fa-solid fa-comment-dots"></i> AI'ya Danış
+                                </button>
+                                <span class="text-xs px-2 py-1 rounded border priority-${req.priority}">${req.priority}</span>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-400 mt-1">${req.description}</p>
+                        <p class="text-xs text-blue-400 mt-2 font-mono"><i class="fa-solid fa-code-merge mr-1"></i>Etki: ${req.impactAnalysis}</p>
+                    </div>
+                </label>
+            `).join('');
+            document.getElementById('requirementsList').innerHTML = reqHtml;
+        }
+
+        function toggleAllCheckboxes(state) {
+            document.querySelectorAll('input[name="ai-req"]').forEach(cb => cb.checked = state);
+        }
+
+        async function startGeneration(skip = false) {
+            const btn = document.getElementById('generateBtn');
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loader"></div> Mimari Çiziliyor...';
+
+            if (!skip) {
+                document.querySelectorAll('input[name="ai-req"]:checked').forEach(cb => {
+                    globalFormData.append('selectedRequirements', cb.value);
+                });
+            }
+            globalFormData.append('schemaId', window.savedSchemaId);
+
+            try {
+                const res = await fetch('/api/v1/schema/generate', { method: 'POST', body: globalFormData });
+                if (!res.ok) throw new Error("Üretim hatası: " + res.status);
+                
+                const data = await res.json();
+                
+                document.getElementById('sqlOutput').textContent = data.generatedSql;
+                document.getElementById('indexOutput').textContent = data.generatedIndexes || '-- İndeks önerisi bulunamadı.';
+                renderERDiagram(data.generatedDiagram);
+
+                document.getElementById('step2-analysis').classList.add('hidden');
+                document.getElementById('step3-results').classList.remove('hidden');
+                document.getElementById('step3-results').classList.add('flex');
+            } catch (e) {
+                alert("Üretim Hatası: " + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        }
+
+        async function renderERDiagram(diagramText) {
+            const container = document.getElementById('visualTables');
+            
+            if (!diagramText || diagramText.trim() === "") {
+                container.innerHTML = '<p class="text-gray-400">Görsel ER diyagram verisi yok.</p>';
+                return;
+            }
+
+            let cleanText = diagramText
+                .replace(new RegExp('```mermaid', 'gi'), '')
+                .replace(new RegExp('```', 'g'), '')        
+                .replace(/PK\s+FK/gi, 'PK')                
+                .replace(/FK\s+PK/gi, 'PK')  
+                .replace(/\bPK\s*,\s*FK\b/gi, 'PK')       
+                .replace(/'/g, '')                          
+                .trim();
+
+            if (!cleanText.startsWith('erDiagram')) {
+                cleanText = 'erDiagram\n' + cleanText;
+            }
+
+            console.log("Mermaid'e Gönderilen Temiz Çizim Kodu:\n", cleanText);
+
+            container.innerHTML = `<div class="mermaid" id="mermaid-erd-render">${cleanText}</div>`;
+            
+            try {
+                await mermaid.run({
+                    nodes: [document.getElementById('mermaid-erd-render')]
+                });
+            } catch (err) {
+                console.error("Diyagram çizim hatası:", err);
+                container.innerHTML = `
+                    <div class="p-4 bg-red-900/20 text-red-400 rounded border border-red-800">
+                        <p class="font-bold">ER Diyagramı Sözdizimi Hatası</p>
+                        <p class="text-xs mt-2">${err.message}</p>
+                    </div>`;
+            }
+        }
+
+        function copyContent(id) {
+            navigator.clipboard.writeText(document.getElementById(id).textContent);
+            alert("Kopyalandı!");
+        }
+
+        let hiddenSystemPrompt = null; 
+
+        function triggerQuickAction(actionCommand) {
+            openChat('Genel Mimari');
+            setTimeout(() => {
+                const inputField = document.getElementById("chatInput");
+
+                if (actionCommand === 'inceleme') {
+                    inputField.value = "Projemi mimari açıdan incele ve geliştirme fırsatlarını raporla.";
+                    
+                    hiddenSystemPrompt = `Sen bir kıdemli veritabanı mimarısın. Mevcut şemayı incele ve bir "İnceleme Sonuçları" raporu hazırla. 
+                    KESİNLİKLE otomatik güncelleme yapma, SQL kodu veya indeks değişikliği YAPMA. 
+                    Sadece aşağıdaki formatta gözlemlediğin geliştirme fırsatlarını maddeler halinde listele:
+
+                    **İnceleme Sonuçları**
+                    Mevcut veritabanı tasarımı analiz edildi.
+                    Bulunan geliştirme fırsatları:
+                    - [Öneri 1]
+                    - [Öneri 2]`;
+                } 
+                else {
+                    inputField.value = actionCommand;
+                    hiddenSystemPrompt = null;
+                }
+
+                sendChatMessage();
+            }, 100);
+        }
+
+        let currentChatModule = "";
+
+        function openChat(moduleName) {
+            if (currentChatModule !== "" && currentChatModule !== moduleName) {
+                const historyDiv = document.getElementById("chatHistory");
+                const divider = document.createElement("div");
+                divider.className = "flex justify-center my-5"; 
+                
+                let badgeText = moduleName === "Genel Mimari" ? "Tüm Proje" : moduleName;
+                divider.innerHTML = `<span class="bg-gray-800 border border-gray-600 text-blue-400 text-xs font-semibold px-4 py-1.5 rounded-full shadow-md"><i class="fa-solid fa-bullseye mr-2"></i>Aktif Odak: ${badgeText}</span>`;
+                
+                historyDiv.appendChild(divider);
+            }
+
+            currentChatModule = moduleName;
+            
+            const titleElement = document.getElementById("chatModuleTarget");
+            const suggestionHeader = document.getElementById("chatSuggestions").querySelector("p");
+
+            if (moduleName === "Genel Mimari") {
+                titleElement.innerText = "Proje: " + (document.getElementById('projectName').value || "Mevcut Proje");
+                suggestionHeader.innerHTML = '🌟 Bu proje hakkında istediğiniz her şeyi sorabilirsiniz:';
+            } else {
+                titleElement.innerText = "Modül: " + moduleName;
+                suggestionHeader.innerHTML = '🌟 Bu modül hakkında ne öğrenmek istersiniz?';
+            }
+
+            const chatHistory = document.getElementById("chatHistory");
+            const chatSuggestions = document.getElementById("chatSuggestions");
+            chatHistory.appendChild(chatSuggestions);
+
+            document.getElementById("aiChatPanel").classList.remove("translate-x-full");
+            loadSuggestions(moduleName);
+            
+            setTimeout(() => { chatHistory.scrollTop = chatHistory.scrollHeight; }, 50);
+        }
+
+        function closeChat() {
+            document.getElementById("aiChatPanel").classList.add("translate-x-full");
+        }
+
+        function loadSuggestions(moduleName) {
+            const suggestionsContainer = document.getElementById("suggestionButtons");
+            let suggestions = [];
+
+            if (moduleName === "Genel Mimari") {
+                suggestions = [
+                    "Bu tasarım ölçeklenebilir mi?",
+                    "Eksik gördüğün kritik noktalar neler?",
+                    "Performans açısından geliştirme öner.",
+                    "Bu projeyi enterprise seviyesine çıkar.",
+                    "SQL'i optimize et.",
+                    "İndeks öner.",
+                    "Güvenlik açısından eksikler var mı?",
+                    "Yeni modül öner."
+                ];
+            } else {
+                suggestions = [
+                    "Neden gerekli?",
+                    "Hangi tablolar oluşacak?",
+                    "Bunun daha basit bir alternatif tasarımı var mı?",
+                    "Performansı nasıl etkiler?",
+                    "Bu modül küçük projelerde gerekli mi?"
+                ];
+            }
+
+            suggestionsContainer.innerHTML = "";
+            suggestions.forEach(q => {
+                const btn = document.createElement("button");
+                btn.className = "text-left text-xs bg-gray-700 hover:bg-gray-600 text-gray-200 px-3 py-2 rounded-lg transition border border-gray-600 hover:border-blue-400";
+                btn.innerText = q;
+                btn.onclick = () => {
+                    document.getElementById("chatInput").value = q;
+                    sendChatMessage();
+                };
+                suggestionsContainer.appendChild(btn);
+            });
+            
+            document.getElementById("chatSuggestions").style.display = "block";
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === "Enter") {
+                sendChatMessage();
+            }
+        }
+
+        function appendMessage(sender, text, id = null) {
+            const historyDiv = document.getElementById("chatHistory");
+            const msgDiv = document.createElement("div");
+            if (id) msgDiv.id = id;
+            
+            if (sender === "USER") {
+                msgDiv.className = "self-end bg-blue-600 text-white p-3 rounded-2xl rounded-tr-sm max-w-[85%] text-sm shadow-md";
+                msgDiv.innerText = text;
+            } else {
+                msgDiv.className = "self-start bg-gray-700 text-gray-100 p-3 rounded-2xl rounded-tl-sm max-w-[90%] text-sm shadow-md whitespace-pre-wrap leading-relaxed";
+                msgDiv.innerHTML = text; 
+            }
+            
+            historyDiv.appendChild(msgDiv);
+            historyDiv.scrollTop = historyDiv.scrollHeight; 
+
+            if (sender === "AI" && text.includes("CREATE TABLE")) {
+                const applyBtn = document.createElement("button");
+                applyBtn.innerText = "✅ Bu Değişikliği Uygula";
+                applyBtn.className = "bg-green-600 hover:bg-green-700 text-white text-xs px-2 py-1 rounded mt-2 block";
+                applyBtn.onclick = () => {
+                };
+                msgDiv.appendChild(applyBtn);
+            }
+        }
+
+        function updateMessage(id, text) {
+            const msgDiv = document.getElementById(id);
+            if (msgDiv) {
+                msgDiv.innerHTML = text; 
+            }
+        }
+
+        async function sendChatMessage() {
+            const inputField = document.getElementById("chatInput");
+            const inputStr = inputField.value.trim();
+            if (!inputStr) return;
+
+            appendMessage("USER", inputStr);
+            inputField.value = "";
+            document.getElementById("chatSuggestions").style.display = "none"; 
+
+            const loadingId = "loading-" + Date.now();
+            appendMessage("AI", "Düşünüyor...", loadingId);
+
+            const activeSchemaId = window.savedSchemaId || 1; 
+
+            let currentPhase = "SCHEMA_DESIGN";
+            if (!document.getElementById('step2-analysis').classList.contains('hidden')) {
+                currentPhase = "ANALYSIS";
+            }
+
+            const finalMessageToSend = hiddenSystemPrompt ? hiddenSystemPrompt : inputStr;
+            hiddenSystemPrompt = null; 
+
+            try {
+                const response = await fetch('/api/v1/schema/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        schemaId: activeSchemaId,
+                        targetModule: currentChatModule,
+                        userMessage: finalMessageToSend, 
+                        currentPhase: currentPhase
+                    })
+                });
+
+                if (!response.ok) throw new Error("API Hatası");
+
+                const data = await response.json();
+              
+                let formattedReply = data.reply;
+                try {
+                    const parsedJson = JSON.parse(data.reply);
+                    formattedReply = parsedJson.answer;
+
+                    if (parsedJson.is_modified) {
+                        if (parsedJson.updated_sql) {
+                            document.getElementById('sqlOutput').textContent = parsedJson.updated_sql;
+                        }
+                        if (parsedJson.updated_indexes) {
+                            document.getElementById('indexOutput').textContent = parsedJson.updated_indexes;
+                        }
+                        if (parsedJson.updated_diagram) {
+                            renderERDiagram(parsedJson.updated_diagram);
+                        }
+                        
+                        formattedReply += "\n\n<span class='text-green-400 font-bold'><i class='fa-solid fa-check-circle mr-1'></i> Mimari değişiklikler ekrana uygulandı ve sisteme kaydedildi!</span>";
+                    }
+                    
+                } catch (e) {
+                   console.log("JSON Parse Hatası:", e);
+                }
+
+                updateMessage(loadingId, marked.parse(formattedReply));
+
+            } catch (error) {
+                console.error(error);
+                updateMessage(loadingId, "Sohbet sunucusuna bağlanılamadı.");
+            }
+        }
+    </script>
+
+    <div id="aiChatPanel" class="fixed top-0 right-0 h-full w-[400px] bg-gray-900 border-l border-gray-700 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col z-50">
+        
+        <div class="p-4 border-b border-gray-700 flex justify-between items-center bg-gray-800">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center shadow-lg overflow-hidden shrink-0">
+                    <img src="bot-icon.png" alt="Bot" class="w-full h-full object-cover">
+                </div>
+                <div>
+                    <h3 class="text-white font-bold text-lg leading-tight">AI Mimar</h3>
+                    <p id="chatModuleTarget" class="text-xs text-blue-400 font-medium">Modül: Genel</p>
+                </div>
+            </div>
+            <button onclick="closeChat()" class="text-gray-400 hover:text-white transition p-2">
+                <i class="fa-solid fa-times text-xl"></i>
+            </button>
+        </div>
+
+        <div id="chatHistory" class="flex-1 p-4 overflow-y-auto flex flex-col gap-4 scroll-smooth">
+            <div id="chatSuggestions" class="bg-gray-800 rounded-lg p-4 border border-gray-700 shadow-md">
+                <p class="text-sm text-gray-300 mb-3 font-semibold">🌟 Bu modül hakkında ne öğrenmek istersin?</p>
+                <div class="flex flex-col gap-2" id="suggestionButtons">
+                </div>
+            </div>
+        </div>
+
+        <div class="p-4 border-t border-gray-700 bg-gray-800">
+            <div class="flex gap-2">
+                <input type="text" id="chatInput" placeholder="Yapay zekaya komut ver..." 
+                    class="flex-1 bg-gray-700 text-white rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm placeholder-gray-400" 
+                    onkeypress="handleChatKeyPress(event)">
+                <button onclick="sendChatMessage()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-lg transition shadow-lg shadow-blue-900/20 flex items-center justify-center">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

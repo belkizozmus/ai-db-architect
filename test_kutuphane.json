@@ -1,0 +1,133 @@
+﻿{
+    "projectName":  "Basit KÃ¼tÃ¼phane Sistemi",
+    "tables":  [
+                   {
+                       "tableName":  "Members",
+                       "columns":  [
+                                       {
+                                           "name":  "MemberID",
+                                           "type":  "INT IDENTITY(1,1)",
+                                           "isPrimaryKey":  true,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null
+                                       },
+                                       {
+                                           "name":  "FirstName",
+                                           "type":  "NVARCHAR(100)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null
+                                       },
+                                       {
+                                           "name":  "LastName",
+                                           "type":  "NVARCHAR(100)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null
+                                       },
+                                       {
+                                           "name":  "Email",
+                                           "type":  "NVARCHAR(255)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null
+                                       },
+                                       {
+                                           "name":  "PhoneNumber",
+                                           "type":  "NVARCHAR(20)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null
+                                       }
+                                   ]
+                   },
+                   {
+                       "tableName":  "Books",
+                       "columns":  [
+                                       {
+                                           "name":  "BookID",
+                                           "type":  "INT IDENTITY(1,1)",
+                                           "isPrimaryKey":  true,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null
+                                       },
+                                       {
+                                           "name":  "Title",
+                                           "type":  "NVARCHAR(255)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null
+                                       },
+                                       {
+                                           "name":  "Author",
+                                           "type":  "NVARCHAR(255)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null
+                                       },
+                                       {
+                                           "name":  "ISBN",
+                                           "type":  "VARCHAR(13)",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null
+                                       },
+                                       {
+                                           "name":  "TotalCopies",
+                                           "type":  "INT",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null
+                                       },
+                                       {
+                                           "name":  "AvailableCopies",
+                                           "type":  "INT",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null
+                                       }
+                                   ]
+                   },
+                   {
+                       "tableName":  "Borrowings",
+                       "columns":  [
+                                       {
+                                           "name":  "BorrowingID",
+                                           "type":  "INT IDENTITY(1,1)",
+                                           "isPrimaryKey":  true,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null
+                                       },
+                                       {
+                                           "name":  "BookID",
+                                           "type":  "INT",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  true,
+                                           "referencesTable":  "Books"
+                                       },
+                                       {
+                                           "name":  "MemberID",
+                                           "type":  "INT",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  true,
+                                           "referencesTable":  "Members"
+                                       },
+                                       {
+                                           "name":  "BorrowDate",
+                                           "type":  "DATE",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null
+                                       },
+                                       {
+                                           "name":  "ReturnDate",
+                                           "type":  "DATE",
+                                           "isPrimaryKey":  false,
+                                           "isForeignKey":  false,
+                                           "referencesTable":  null
+                                       }
+                                   ]
+                   }
+               ],
+    "generatedSql":  "CREATE TABLE Members (\n    MemberID INT IDENTITY(1,1) PRIMARY KEY,\n    FirstName NVARCHAR(100) NOT NULL,\n    LastName NVARCHAR(100) NOT NULL,\n    Email NVARCHAR(255) UNIQUE NOT NULL,\n    PhoneNumber NVARCHAR(20)\n);\n\nCREATE TABLE Books (\n    BookID INT IDENTITY(1,1) PRIMARY KEY,\n    Title NVARCHAR(255) NOT NULL,\n    Author NVARCHAR(255) NOT NULL,\n    ISBN VARCHAR(13) UNIQUE NOT NULL,\n    TotalCopies INT NOT NULL DEFAULT 0,\n    AvailableCopies INT NOT NULL DEFAULT 0 CHECK (AvailableCopies \u003c= TotalCopies)\n);\n\nCREATE TABLE Borrowings (\n    BorrowingID INT IDENTITY(1,1) PRIMARY KEY,\n    BookID INT NOT NULL,\n    MemberID INT NOT NULL,\n    BorrowDate DATE NOT NULL DEFAULT GETDATE(),\n    ReturnDate DATE,\n    FOREIGN KEY (BookID) REFERENCES Books(BookID),\n    FOREIGN KEY (MemberID) REFERENCES Members(MemberID)\n);"
+}
