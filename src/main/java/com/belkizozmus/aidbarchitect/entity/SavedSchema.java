@@ -24,22 +24,22 @@ public class SavedSchema {
     @Column(length = 50)
     private String scale; 
 
-    @Column(columnDefinition = "NVARCHAR(MAX)")
+    @Column(columnDefinition = "TEXT)")
     private String userPrompt;
 
-    @Column(columnDefinition = "NVARCHAR(MAX)")
+    @Column(columnDefinition = "TEXT)")
     private String generatedJson;
 
-    @Column(columnDefinition = "NVARCHAR(MAX)")
+    @Column(columnDefinition = "TEXT)")
     private String generatedSql;
 
-    @Column(columnDefinition = "NVARCHAR(MAX)")
+    @Column(columnDefinition = "TEXT)")
     private String generatedIndexes; 
 
-    @Column(columnDefinition = "NVARCHAR(MAX)")
+    @Column(columnDefinition = "TEXT)")
     private String generatedDiagram; 
 
-    @Column(columnDefinition = "NVARCHAR(255)")
+    @Column(columnDefinition = "VARCHAR(255)")
     private String uploadedFileName;        
 
     @OneToMany(mappedBy = "savedSchema", cascade = CascadeType.ALL, orphanRemoval = true)
