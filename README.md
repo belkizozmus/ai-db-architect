@@ -17,11 +17,11 @@ Doğal dilde anlatılan proje gereksinimlerini analiz ederek eksik modülleri te
 
 | Yeni Proje | Gereksinim Analizi |
 | --- | --- |
-| ![Yeni Proje](docs/screenshots/01-yeni-proje.png) | ![Gereksinim Analizi](docs/screenshots/02-gereksinim-analizi.png) |
+| ![Yeni Proje](screenshots/01-yeni-proje.png) | ![Gereksinim Analizi](screenshots/02-gereksinim-analizi.png) |
 
 | ER Diyagramı ve AI Mimar | SQL ve İndeks Önerileri |
 | --- | --- |
-| ![ER Diyagramı](docs/screenshots/04-er-diyagrami.png) | ![SQL ve İndeksler](docs/screenshots/05-sql-ve-indeksler.png) |
+| ![ER Diyagramı](screenshots/04-er-diyagrami.png) | ![SQL ve İndeksler](screenshots/05-sql-ve-indeksler.png) |
 
 ## Teknoloji Yığını
 
