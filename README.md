@@ -34,10 +34,10 @@ Doğal dilde anlatılan proje gereksinimlerini analiz ederek eksik modülleri te
 
 ## Kurulum
 
-**Gereksinimler:** Java 17+, bir veritabanı bağlantısı ve [Google AI Studio](https://aistudio.google.com/) üzerinden alınmış Gemini API anahtarı.
+**Gereksinimler:** Java 21+, PostgreSQL veritabanı (ör. Neon) ve Google AI Studio üzerinden alınmış Gemini API anahtarı.
 
 ```bash
-git clone https://github.com/<kullanici-adi>/ai-db-architect.git
+git clone https://github.com/belkizozmus/ai-db-architect.git
 cd ai-db-architect
 ```
 
@@ -55,7 +55,7 @@ Uygulama varsayılan olarak `http://localhost:8080` adresinde çalışır.
 
 ## Yapılandırma
 
-Hassas bilgiler `application.properties` içinde ortam değişkenlerine bağlanır ve depoya eklenmez:
+`application.properties` dosyası hassas değerleri doğrudan tutmak yerine ortam değişkenlerinden okur:
 
 ```properties
 gemini.api.key=${GEMINI_API_KEY}
