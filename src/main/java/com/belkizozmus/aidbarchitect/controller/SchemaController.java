@@ -23,6 +23,7 @@ public class SchemaController {
     private final GeminiService geminiService;
     private final FileExtractionService fileExtractionService; 
 
+
     @PostMapping("/analyze")
     public ResponseEntity<AnalysisResponseDto> analyzeProject(
             @RequestParam("projectName") String projectName,
@@ -52,7 +53,6 @@ public class SchemaController {
 
     @PostMapping("/generate")
     public ResponseEntity<SchemaResponseDto> generateSchema(
-            @RequestParam(value = "schemaId", required = false) Long schemaId,
             @RequestParam("projectName") String projectName,
             @RequestParam("dbEngine") String dbEngine,
             @RequestParam("scale") String scale,
@@ -70,7 +70,6 @@ public class SchemaController {
         }
 
         SchemaRequestDto request = new SchemaRequestDto();
-        request.setSchemaId(schemaId);
         request.setProjectName(projectName);
         request.setDbEngine(dbEngine);
         request.setScale(scale);
@@ -108,3 +107,4 @@ public class SchemaController {
         }
     }
 }
+
